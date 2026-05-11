@@ -1,0 +1,5 @@
+django
+python-dotenv
+openai
+grpcio
+google-api-core[grpc]

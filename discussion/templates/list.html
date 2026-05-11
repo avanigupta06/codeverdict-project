@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discussion</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        html, body {
+            height: 100%;
+        }
+        .wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .content {
+            flex: 1 0 auto;
+        }
+        footer {
+            flex-shrink: 0;
+        }
+
+        .post-card:hover {
+            transform: scale(1.01);
+            transition: 0.2s ease;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <!-- 🔷 NAVBAR (SAME AS YOUR PROJECT) -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+
+            <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">CodeVerdict</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+
+                <!-- LEFT NAV -->
+                <ul class="navbar-nav me-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/home/problems/">Problem List</a>
+                    </li>
+
+                    
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'discussion_list' %}">Discussion</a>
+                    </li>
+
+                    {% if user.is_authenticated %}
+                        {% if user.userextension.user_type == 'setter' or user.userextension.user_type == 'admin' %}
+                            <li class="nav-item"><a class="nav-link" href="/home/problem_add/">Add Problem</a></li>
+                            <li class="nav-item"><a class="nav-link" href="/home/add-hidden-testcase/">Add Hidden Test Case</a></li>
+                            <li class="nav-item"><a class="nav-link" href="/compiler/submissions/">Submission List</a></li>
+                        {% endif %}
+                    {% endif %}
+
+                </ul>
+
+                <!-- RIGHT SIDE -->
+                {% if user.is_authenticated %}
+                <div class="d-flex">
+                    <a href="{% url 'user_dashboard' %}" class="btn btn-light me-2 rounded-pill">User Dashboard</a>
+                    <a href="/auth/logout/" class="btn btn-warning text-dark rounded-pill">Logout</a>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- 🔷 CONTENT -->
+    <div class="container content my-4">
+
+        <!-- HEADER -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Discussion Forum</h2>
+
+            {% if user.is_authenticated %}
+            <a href="{% url 'create_post' %}" class="btn btn-primary rounded-pill">
+                + New Post
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- 🔍 SEARCH / FILTER -->
+        <form method="GET" class="row g-3 mb-4">
+
+            <div class="col-md-5">
+                <input type="text" name="q" class="form-control" placeholder="Search discussions..." value="{{ request.GET.q }}">
+            </div>
+
+            <div class="col-md-3">
+                <select name="sort" class="form-select">
+                    <option value="">Sort By</option>
+                    <option value="latest">Latest</option>
+                    <option value="oldest">Oldest</option>
+                </select>
+            </div>
+
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary rounded-pill">Search</button>
+            </div>
+
+            <div class="col-md-2 d-grid">
+                <a href="{% url 'discussion_list' %}" class="btn btn-secondary rounded-pill">Reset</a>
+            </div>
+
+        </form>
+
+        <!-- 📊 TOTAL POSTS -->
+        <p>Total Discussions: <b>{{ posts|length }}</b></p>
+
+        <!-- 🔷 POSTS LIST -->
+        {% for post in posts %}
+        <div class="card mb-3 p-3 post-card shadow-sm">
+
+            <div class="d-flex justify-content-between">
+                <h5>
+                    <a href="{% url 'discussion_detail' post.id %}" class="text-decoration-none">
+                        {{ post.title }}
+                    </a>
+                </h5>
+
+                <small class="text-muted">
+                    {{ post.created_at|date:"M d, Y" }}
+                </small>
+            </div>
+
+            <p class="mb-2">
+                {{ post.content|truncatewords:25 }}
+            </p>
+
+            <!-- META INFO -->
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+                    <span class="badge bg-secondary">
+                        {{ post.user.username }}
+                    </span>
+
+                    {% if post.problem %}
+                        <span class="badge bg-info text-dark">
+                            {{ post.problem.title }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <span class="badge bg-dark">
+                        💬 {{ post.comments.count }} Comments
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+        <div class="text-center">
+            <p>No discussions found.</p>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <!--  FOOTER -->
+    <footer class="bg-dark text-white text-center py-3 mt-auto">
+        <div class="container">
+            <p class="mb-0">© 2026 CodeVerdict — The Online Judge Platform. All rights reserved.</p>
+        </div>
+    </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

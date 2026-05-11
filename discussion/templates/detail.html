@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ post.title }}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        .comment-box {
+            border-left: 3px solid #ddd;
+            padding-left: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="wrapper d-flex flex-column min-vh-100">
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+
+            <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">CodeVerdict</a>
+
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/home/problems/">Problem List</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'discussion_list' %}">Discussion</a>
+                    </li>
+
+                    {% if user.is_authenticated %}
+                        {% if user.userextension.user_type == 'setter' or user.userextension.user_type == 'admin' %}
+                            <li class="nav-item"><a class="nav-link" href="/home/problem_add/">Add Problem</a></li>
+                            <li class="nav-item"><a class="nav-link" href="/home/add-hidden-testcase/">Add Hidden Test Case</a></li>
+                            <li class="nav-item"><a class="nav-link" href="/compiler/submissions/">Submission List</a></li>
+                        {% endif %}
+                    {% endif %}
+
+                </ul>
+
+                <div class="d-flex">
+                    <a href="{% url 'user_dashboard' %}" class="btn btn-light me-2 rounded-pill">Dashboard</a>
+                    <a href="/auth/logout/" class="btn btn-warning text-dark rounded-pill">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <div class="container flex-grow-1">
+
+        <!-- 🔥 POST -->
+        <div class="card p-4 mb-4 shadow-sm">
+
+            <h3>{{ post.title }}</h3>
+
+            <p class="text-muted">
+                Posted by <b>{{ post.user.username }}</b> | {{ post.created_at }}
+            </p>
+
+            {% if post.problem %}
+                <span class="badge bg-info text-dark mb-2">
+                    Problem: {{ post.problem.title }}
+                </span>
+            {% endif %}
+
+            <p>{{ post.content }}</p>
+
+        </div>
+
+        <!-- 🔥 COMMENTS -->
+        <h4>Comments ({{ comments|length }})</h4>
+
+        {% for comment in comments %}
+        <div class="card p-3 mb-2 comment-box">
+
+            <div class="d-flex justify-content-between">
+                <b>{{ comment.user.username }}</b>
+                <small class="text-muted">{{ comment.created_at }}</small>
+            </div>
+
+            <p class="mb-1">{{ comment.content }}</p>
+
+        </div>
+        {% empty %}
+            <p>No comments yet.</p>
+        {% endfor %}
+
+        <!-- 🔥 ADD COMMENT -->
+        {% if user.is_authenticated %}
+        <div class="card p-3 mt-4 shadow-sm">
+
+            <h5>Add Comment</h5>
+
+            <form method="POST" action="{% url 'add_comment' post.id %}">
+                {% csrf_token %}
+                <textarea name="content" rows="3" class="form-control mb-2" placeholder="Write your reply..." required></textarea>
+                <button class="btn btn-primary rounded-pill">Post Comment</button>
+            </form>
+
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-dark text-white text-center py-3 mt-auto">
+        <p class="mb-0">© 2026 CodeVerdict — The Online Judge Platform</p>
+    </footer>
+
+</div>
+
+</body>
+</html>

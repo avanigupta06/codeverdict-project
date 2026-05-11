@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ problem.title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- CodeMirror Core -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+
+    <!-- CodeMirror Language Modes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/clike/clike.min.js"></script>
+
+    <!-- Addons -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/matchbrackets.min.js"></script>
+
+    <!-- Theme (Optional) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/monokai.min.css">
+
+    <style>
+        .CodeMirror {
+            height: 400px;
+            border: 1px solid #ced4da;
+            font-size: 14px;
+            font-family: monospace;
+            border-radius: 5px;
+        }
+
+        .ai-review-box {
+            white-space: pre-wrap;
+            overflow-x: hidden;
+            display: block;
+            max-width: 100%;
+            word-wrap: break-word;
+            font-family: monospace;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 0.5rem;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        .wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content {
+            flex: 1 0 auto;
+        }
+
+        footer {
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="content">
+            <!-- Responsive Navbar -->
+            <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+                <div class="container-fluid">
+                    <!-- Brand -->
+                    <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">CodeVerdict</a>
+
+                    <!-- Toggle button for small screens -->
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive"
+                        aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <!-- Navbar links and buttons -->
+                    <div class="collapse navbar-collapse" id="navbarResponsive">
+                        <!-- Left side nav items -->
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a href="/home/problems/" class="nav-link">Problem List</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'discussion_list' %}">Discussion</a>
+                            </li>
+
+                            {% if user.is_authenticated %}
+                                {% if user.userextension.user_type == 'setter' or user.userextension.user_type == 'admin' %}
+                                    <li class="nav-item"><a href="/home/problem_add/" class="nav-link">Add Problem</a></li>
+                                    <li class="nav-item"><a href="/home/add-hidden-testcase/" class="nav-link">Add Hidden Test Case</a></li>
+                                    <li class="nav-item"><a href="/compiler/submissions/" class="nav-link">Submission List</a></li>
+                                {% endif %}
+                            {% endif %}
+                        </ul>
+
+                        <!-- Right side buttons -->
+                        {% if user.is_authenticated %}
+                            <div class="d-flex">
+                                <a href="{% url 'user_dashboard' %}" class="btn btn-light me-2 rounded-pill">User Dashboard</a>
+                                <a href="/auth/logout/" class="btn btn-warning text-dark rounded-pill">Logout</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </nav>
+
+            <div class="container mt-4">
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2>{{ req_problem.title }}</h2>
+                            <span class="badge
+                                {% if req_problem.difficulty == 'Easy' %}bg-success
+                                {% elif req_problem.difficulty == 'Medium' %}bg-warning
+                                {% elif req_problem.difficulty == 'Hard' %}bg-danger
+                                {% endif %}">
+                                {{ req_problem.difficulty }}
+                            </span>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>Description:</h5>
+                            <p>{{ req_problem.description|safe }}</p>
+                        </div>
+
+                        <!-- Input Format -->
+                        {% if req_problem.input_format %}
+                        <div class="mb-4">
+                            <h5>Input Format:</h5>
+                            <p>{{ req_problem.input_format }}</p>
+                        </div>
+                        {% endif %}
+
+                        <!-- Output Format -->
+                        {% if req_problem.output_format %}
+                        <div class="mb-4">
+                            <h5>Output Format:</h5>
+                            <p>{{ req_problem.output_format }}</p>
+                        </div>
+                        {% endif %}
+
+                        <!-- Tags -->
+                        {% if req_problem.get_tags_list %}
+                        <div class="mb-4">
+                            <h6>Tags:</h6>
+                            {% for tag in req_problem.get_tags_list %}
+                                <span class="badge bg-secondary me-1">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+
+                        <div class="row mb-4">
+                            <!-- sample input  -->
+                            <div class="col-md-12">
+                                <h6>Sample Input:</h6>
+                                <pre class="bg-light p-3 border">{{ req_problem.input_testcase }}</pre>
+                            </div>
+                            <!-- sample output  -->
+                            <div class="col-md-12">
+                                <h6>Sample Output:</h6>
+                                <pre class="bg-light p-3 border">{{ req_problem.output_testcase }}</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-7">
+                        <form method="POST" action="{% url 'run_code' req_problem.id %}">
+                            {% csrf_token %}
+
+                            <div class="mb-3 d-flex justify-content-between align-items-center">
+                                <!-- language selector -->
+                                <div>
+                                    {{ form.language }}
+                                </div>
+                                <!-- clear button  -->
+                                <div>
+                                    <button type="submit" name="action" value="clear" class="btn btn-outline-danger btn-sm rounded-pill">Clear Code</button>
+                                </div>
+                            </div>
+
+                            <!-- code  -->
+                            <!-- Replace code widget with raw <textarea> -->
+                            <div class="mb-3">
+                                <label for="code-editor" class="form-label">Code Editor:</label>
+                                <textarea id="code-editor" name="code">{{ form.code.value|default_if_none:"" }}</textarea>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="id_input_data" class="form-label">Custom Input:</label>
+                                    {{ form.input_data }}
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Output:</label>
+                                    <pre class="form-control bg-light" style="height: 100px; overflow-y: auto;">{{ output }}</pre>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="action" value="run" class="btn btn-primary rounded-pill">Run</button>
+                                <button type="submit" name="action" value="submit" class="btn btn-success rounded-pill">Submit</button>
+                                <div class="dropdown">
+    <button class="btn btn-info rounded-pill dropdown-toggle" type="button" data-bs-toggle="dropdown">
+        AI Guide
+    </button>
+    <ul class="dropdown-menu">
+        <li><button class="dropdown-item" name="action" value="hint">Hint</button></li>
+        <li><button class="dropdown-item" name="action" value="approach">Optimal Approach</button></li>
+        <li><button class="dropdown-item" name="action" value="mistake">Find Mistake</button></li>
+        <li><button class="dropdown-item" name="action" value="feedback">Feedback</button></li>
+        <li><button class="dropdown-item" name="action" value="review">Full Review</button></li>
+    </ul>
+</div>
+                            </div>
+
+                            <!-- ai review  -->
+                            {% if ai_feedback %}
+                                <hr>
+                                <h5 class="mt-3">AI Code Review:</h5>
+                                <pre class="bg-light p-2 ai-review-box">{{ ai_feedback }}</pre>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-3 mt-4">
+        <div class="container">
+            <p class="mb-0">© 2026 CodeVerdict — The Online Judge Platform. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Inject JSON data from Django -->
+    {{ starter_codes|json_script:"starter-codes-data" }}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const starterCodes = JSON.parse(document.getElementById("starter-codes-data").textContent);
+        const languageSelect = document.getElementById("id_language");
+        const codeTextarea = document.getElementById("id_code");
+
+        function setStarterCode(lang) {
+            if (starterCodes[lang]) {
+                editor.setValue(starterCodes[lang]);
+            } else {
+                editor.setValue("");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            if (!editor.getValue().trim()) {
+                setStarterCode(languageSelect.value);
+            }
+        });
+
+        languageSelect.addEventListener("change", function () {
+            setStarterCode(this.value);
+        });
+    </script>
+
+    <script>
+        const modeMap = {
+            'python': 'python',
+            'cpp': 'text/x-c++src',
+            'c': 'text/x-csrc'
+        };
+
+        const editor = CodeMirror.fromTextArea(document.getElementById('code-editor'), {
+            lineNumbers: true,
+            mode: modeMap[languageSelect.value],
+            autoCloseBrackets: true,
+            matchBrackets: true,
+            theme: "monokai"
+        });
+
+        if (!editor.getValue().trim() && starterCodes[languageSelect.value]) {
+            editor.setValue(starterCodes[languageSelect.value]);
+        }
+
+        languageSelect.addEventListener('change', function () {
+            const selectedLang = this.value;
+            editor.setOption('mode', modeMap[selectedLang] || 'text/plain');
+
+            if (!editor.getValue().trim() && starterCodes[selectedLang]) {
+                editor.setValue(starterCodes[selectedLang]);
+            }
+        });
+
+        document.querySelector("form").addEventListener("submit", function () {
+            editor.save();
+        });
+    </script>
+</body>
+</html>
