@@ -92,15 +92,9 @@ Three roles: **User**, **Problem Setter**, and **Admin** (see [Role-Based Access
 ```
 codeverdict-project/
 ├── OJProject/              # Django project settings & URLs
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
 ├── accounts/               # Auth: registration, login, dashboard
 ├── home/                   # Problem management (models, views, templates)
-│   └── models.py           # Problem, HiddenTestCase, StarterCode
 ├── compiler/               # Code execution engine & AI guide
-│   ├── utils.py            # Groq AI integration
-│   └── views.py            # Run / Submit logic
 ├── discussion/             # Forum: posts and comments
 ├── static/assets/          # UI images
 ├── codes/                  # Temporary compiled executables
