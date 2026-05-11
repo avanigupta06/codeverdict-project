@@ -1,96 +1,232 @@
-# 🧑‍💻 Online Judge System (OJ-Project)
+# CodeVerdict ⚖️
 
-A full-featured Online Judge platform built with **Django**, designed to help users practice programming by solving coding problems, executing their code in isolated Docker containers, and receiving AI-powered feedback.
+An AI-powered Online Judge platform where students can practice coding problems, execute solutions in real-time, and receive intelligent guidance — making competitive programming more interactive and beginner-friendly.
 
----
-
-## 🔧 Tech Stack
-
-- **Backend:** Django (Python)
-- **Frontend:** HTML, CSS, Bootstrap
-- **Languages Supported:** Python, C, C++
-- **Code Execution:** Isolated environments via Docker + `subprocess`
-- **AI Review:** Solution feedback based on problem description
-- **Containerization:** Docker
-- **Deployment:** AWS EC2 + Amazon ECR (Elastic Container Registry)
+🌐 **Live Demo:** [codeverdict.space](https://codeverdict.space)
 
 ---
 
-## 👥 User Roles
+## Table of Contents
 
-### 🔹 Normal User
-- Register and log in
-- View coding problems
-- Track progress: “x/y Solved”
-- Interact with code editor:
-  - `Run` code with custom input
-  - `Submit` for evaluation via hidden test cases
-  - Get `AI Review` of submitted code
-- View submission history (`My Submissions`)
-- View personal profile (`My Profile`)
-
-### 🔸 Problem Setter
-- All Normal User features
-- Add new coding problems
-- Add hidden test cases
-- View all user submissions
-
-### 🔺 Admin
-- Full platform control (extendable for moderation, analytics, etc.)
+- [Overview](#overview)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Environment Variables](#environment-variables)
+- [Docker Setup](#docker-setup)
+- [AI Guide System](#ai-guide-system)
+- [Role-Based Access](#role-based-access)
+- [Contributing](#contributing)
 
 ---
 
-## 🚀 Key Features
+## Overview
 
-- 🔐 **Role-Based Authentication** (Normal, Setter, Admin)
-- 📚 **Problem Dashboard** with Solved/Total view
-- 🖊️ **In-browser Code Editor** with support for C, C++, Python
-- ⚙️ **Run Code** with custom input
-- ✅ **Submit Code** evaluated against hidden test cases
-- 🤖 **AI Code Review** for quality feedback
-- 📊 **User Progress Tracking**
-- 👁️ **Submission History**
-- 🐳 **Secure Code Execution via Docker Containers**
+Most online judges only tell you **Accepted** or **Wrong Answer** — they don't help you understand *why*. CodeVerdict bridges that gap by combining a full code evaluation engine with an AI assistant that guides users through hints, approach explanations, mistake detection, and code reviews.
 
 ---
 
-## 🐳 Docker Integration
+## Features
 
-Docker ensures secure and isolated code execution. Each code run or submission spins up a Docker container to:
-- Avoid malicious code execution risks
-- Provide language-specific environments
-- Improve system scalability
+### 🔥 Problem Management
+- Problems with descriptions, input/output formats, tags, and difficulty levels
+- Visible sample test cases + hidden test cases for strict evaluation
 
-> ✅ Docker must be installed and running for local development.
+### ⚡ Code Execution Engine
+Supports **Python**, **C**, and **C++** via subprocess-based execution.
+
+| Verdict | Description |
+|---|---|
+| Accepted | All hidden test cases passed |
+| Wrong Answer | Output mismatch |
+| Compile Error | Code failed to compile |
+| Runtime Error | Crash during execution |
+| Time Limit Exceeded | Execution exceeded allowed time |
+
+### 🔄 Run vs Submit
+- **Run** — Execute against custom input; result not saved
+- **Submit** — Execute against hidden test cases; verdict saved to database
+
+### 🤖 AI Guide (Powered by Groq / LLaMA)
+Five AI assistance modes available on every problem:
+
+| Action | Description |
+|---|---|
+| 💡 Hint | A small nudge in the right direction (≤ 50 words) |
+| 🧠 Approach | Optimal strategy with time complexity (no spoilers) |
+| ❌ Mistake Detection | Identifies specific bugs in your code |
+| ✨ Feedback | Readability and optimization suggestions |
+| 📊 Full Review | Judge-style evaluation: Incorrect / Inefficient / Needs Improvement / Optimal |
+
+### 💬 Discussion Forum
+- Post questions linked to specific problems
+- Comment on posts for peer-to-peer learning
+
+### 📊 User Dashboard
+- Problems solved count
+- Total submissions
+- Full submission history
+
+### 🔐 Role-Based Access Control
+Three roles: **User**, **Problem Setter**, and **Admin** (see [Role-Based Access](#role-based-access))
 
 ---
 
-## ☁️ Deployment (AWS EC2 + ECR)
+## Tech Stack
 
-The system is containerized and deployed to the cloud via:
-- **Amazon EC2**: Hosts the main Django app
-- **Amazon ECR**: Stores and pulls Docker images used in code execution
-
-### 🛠️ Deployment Summary
-- Docker image of the project is pushed to **Amazon ECR**
-- EC2 instance pulls and runs the image
+| Layer | Technology |
+|---|---|
+| Backend | Django (MVT architecture) |
+| Frontend | HTML, CSS, Bootstrap |
+| Database | SQLite (development) |
+| AI Integration | Groq API (LLaMA 3.1 8B Instant) |
+| Code Execution | Python `subprocess` |
+| Containerization | Docker |
+| Deployment | AWS EC2 |
 
 ---
 
-## 📸 Screenshots
+## Project Structure
 
-![1](https://github.com/user-attachments/assets/0649871c-0093-47ff-9855-338da17f14d8)
-![18](https://github.com/user-attachments/assets/4ab01247-a1d2-40d5-ad55-4ca6e7d1663e)
-![19](https://github.com/user-attachments/assets/4e944698-2b49-42c9-bda0-17a8fc9676fd)
-![6](https://github.com/user-attachments/assets/b09d8ec4-f7e6-4c5c-a01d-607cd5b02d4d)
-![7](https://github.com/user-attachments/assets/7c8c3bd7-c856-4a30-8426-eb3f64503474)
-![17](https://github.com/user-attachments/assets/38b3d171-bd83-47e9-bd49-bec9504ef3e9)
-![22](https://github.com/user-attachments/assets/0eafd279-67da-49af-9280-25a1be37f179)
-![20](https://github.com/user-attachments/assets/ba62c31c-0bee-4176-9923-d347c30c7885)
-![4](https://github.com/user-attachments/assets/aaa755c2-f0c8-433b-820e-491551a336b2)
-![5](https://github.com/user-attachments/assets/9cf2d1a4-60f3-4d56-94b2-e32833720d10)
-![21](https://github.com/user-attachments/assets/22e2fd66-11ee-4976-a7dd-aea4eea55c79)
-![9](https://github.com/user-attachments/assets/b86b0523-9dd2-418f-ae35-8124a223208e)
-![16](https://github.com/user-attachments/assets/b5ddc013-16d2-4a20-b446-cc4affe16d3b)
+```
+codeverdict-project/
+├── OJProject/              # Django project settings & URLs
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── accounts/               # Auth: registration, login, dashboard
+├── home/                   # Problem management (models, views, templates)
+│   └── models.py           # Problem, HiddenTestCase, StarterCode
+├── compiler/               # Code execution engine & AI guide
+│   ├── utils.py            # Groq AI integration
+│   └── views.py            # Run / Submit logic
+├── discussion/             # Forum: posts and comments
+├── static/assets/          # UI images
+├── codes/                  # Temporary compiled executables
+├── inputs/                 # Temporary input files
+├── outputs/                # Temporary output files
+├── Dockerfile
+├── requirements.txt
+└── manage.py
+```
 
+---
 
+## Getting Started
+
+### Prerequisites
+- Python 3.12+
+- pip
+
+### Local Setup
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/your-username/codeverdict-project.git
+   cd codeverdict-project
+   ```
+
+2. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Set up environment variables**
+
+   Create a `.env` file in the project root (see [Environment Variables](#environment-variables)).
+
+4. **Run migrations**
+   ```bash
+   python manage.py makemigrations
+   python manage.py migrate
+   ```
+
+5. **Create a superuser**
+   ```bash
+   python manage.py createsuperuser
+   ```
+
+6. **Start the development server**
+   ```bash
+   python manage.py runserver
+   ```
+
+   Visit `http://127.0.0.1:8000`
+
+---
+
+## Environment Variables
+
+Create a `.env` file in the root directory:
+
+```env
+SECRET_KEY=your_django_secret_key
+DEBUG=True
+GROQ_API_KEY=your_groq_api_key
+```
+
+Get your Groq API key at [console.groq.com](https://console.groq.com).
+
+---
+
+## Docker Setup
+
+Build and run the application using Docker:
+
+```bash
+# Build the image
+docker build -t codeverdict .
+
+# Run the container
+docker run -p 8000:8000 \
+  -e SECRET_KEY=your_secret_key \
+  -e GROQ_API_KEY=your_groq_api_key \
+  codeverdict
+```
+
+Visit `http://localhost:8000`
+
+---
+
+## AI Guide System
+
+The AI guide uses **Groq's OpenAI-compatible API** with the `llama-3.1-8b-instant` model. Each action sends the problem description + user's current code to the model with a tailored prompt.
+
+```python
+# Example: getting a hint
+get_ai_guide(code=user_code, problem_desc=problem.description,
+             language="python", action="hint")
+```
+
+The guide is designed to **teach, not tell** — it never gives direct answers, only guidance.
+
+---
+
+## Role-Based Access
+
+| Role | Permissions |
+|---|---|
+| **User** | Solve problems, run/submit code, use AI guide, post in discussions |
+| **Problem Setter** | All User permissions + add problems and hidden test cases |
+| **Admin** | Full system control via Django admin panel |
+
+---
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/your-feature`
+3. Commit your changes: `git commit -m "Add your feature"`
+4. Push to the branch: `git push origin feature/your-feature`
+5. Open a Pull Request
+
+---
+
+## License
+
+This project is for educational purposes. Feel free to fork and build upon it.
+
+---
+
+> Built with ❤️ to make competitive programming more accessible and guided for beginners.
